@@ -1,0 +1,27 @@
+services: # 컨테이너 서비스 정의 시작
+  web: # Flask 애플리케이션 서비스
+    build: . # 현재 디렉토리의 Dockerfile로 빌드
+    container_name: flask-member-web # 컨테이너 이름 지정
+    ports: # 포트 매핑 설정
+      - "5000:5000" # 호스트:컨테이너 포트
+    depends_on: # 실행 순서 설정 (mysql 후 실행)
+      - mysql
+
+  mysql: # MySQL 데이터베이스 서비스
+    image: mysql:8.0 # MySQL 8.0 공식 이미지 사용
+    container_name: flask-member-mysql # 컨테이너 이름 지정
+    restart: always # 컨테이너 자동 재시작
+    environment: # 환경 변수 설정 (계정, 비밀번호 등)
+      MYSQL_ROOT_PASSWORD: root1234 # root 비밀번호
+      MYSQL_DATABASE: flaskdb # 기본 생성 DB명
+      MYSQL_USER: flaskuser # Flask용 사용자 계정
+      MYSQL_PASSWORD: flask1234 # Flask용 사용자 비밀번호
+    ports: # 포트 매핑
+      - "3306:3306" # 호스트:컨테이너 (MySQL 기본 포트)
+    volumes: # 볼륨 설정
+      - ./init:/docker-entrypoint-initdb.d # init.sql 자동 실행 폴더
+    command: [ # MySQL 실행 시 추가 설정
+      "--default-authentication-plugin=mysql_native_password", # 인증 방식
+      "--character-set-server=utf8mb4", # 문자 인코딩
+      "--collation-server=utf8mb4_unicode_ci" # 정렬 규칙
+    ]
